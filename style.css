@@ -1,0 +1,146 @@
+:root {
+    --abstand-seite: 2.5vw;
+    --hoehe-navigation: 10vh;
+    --hoehe-inhalt: 80vh;
+}
+
+body {
+    margin: 0;
+    overflow-x: hidden;
+}
+
+.seite--fix {
+    overflow: hidden;
+}
+
+.container {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--hoehe-navigation) var(--hoehe-inhalt);
+    height: 100vh;
+    min-height: 100vh;
+    padding: 0 var(--abstand-seite) 10vh;
+}
+
+.nav {
+    justify-content: space-between;
+    display: flex;
+    align-items: center;
+    height: var(--hoehe-navigation);
+    width: 100%;
+}
+
+.nav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-family: Arial, sans-serif; 
+    font-size: 1.2rem;              /* rem = bezieht sich auf die Basis-Schriftgrösse */
+    color: #222222;                  
+    text-decoration: none;         
+}
+
+.fade {
+    opacity: 0;
+    /* Dauer: 2 Sekunden; Verzögerung: 1 Sekunde. Hier kannst du die Sekunden ändern. */
+    animation: fadeIn ease 2s;
+    animation-fill-mode: forwards;
+    animation-delay: 1s;
+}
+
+.fade-sofort {
+    opacity: 0;
+    /* Dauer: 2 Sekunden. Hier kannst du die Sekunden ändern. */
+    animation: fadeIn ease 2s;
+    animation-fill-mode: forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.fadespaet{
+    animation-delay: 2s; /* Verzögerung der Animation um 2 Sekunden */
+}
+
+.title {
+    font-size: 1em;
+    font-weight: normal;
+    margin: 0;
+    display: inline;
+}
+
+.absatz {
+    font-size: 1em;
+    margin: 0;
+    display: inline;
+}
+
+.tur_box{
+    display: flex;
+    height: 100vh;
+    overflow-x: auto; 
+}
+
+.tur{
+    height: 100%;
+    flex:0 0 auto;
+    margin-right: -1px;
+}
+
+.tur video {
+    display: block;
+    height: 100%;
+}
+
+/* Safari zeigt nach einem Mausklick teils einen Rahmen um den ausgewählten Link. */
+.tur:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.tur video::-webkit-media-controls-start-playback-button {
+    display: none;
+}
+
+.nav-image {
+    height:5vh;
+    width: auto;
+    display: block;
+}
+
+
+.bilder {
+    display: flex;
+    align-items: center;
+    gap: var(--abstand-seite);
+    height: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    margin: 0 calc(var(--abstand-seite) * -1);
+    padding: 0 var(--abstand-seite);
+}
+
+/* Die Galerie bleibt scrollbar, zeigt aber keinen Positionsbalken. */
+.bilder::-webkit-scrollbar {
+    display: none;
+}
+
+.bilder__bild {
+    display: block;
+    width: auto;
+    height: 100%;
+    flex: 0 0 auto;
+    object-fit: contain;
+}
+
+.bilder__bild--randlos {
+    clip-path: inset(1px);
+}
+
