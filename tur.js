@@ -232,17 +232,19 @@ const startframesLaden = async () => {
 
 startframesLaden();
 
-// Beim Wischen wird der Bildschirm in gleich breite Bereiche für die Startvideos geteilt.
+// Beim Wischen wird die verfügbare Scrollstrecke gleichmässig auf die Startvideos verteilt.
 const startseitenLeiste = document.querySelector(".tur_box");
 
 if (startseitenLeiste && startvideos.length) {
     const videoBeimWischenWaehlen = () => {
-        const bereichsBreite = startseitenLeiste.scrollWidth / startvideos.length;
-        const sichtbareMitte = startseitenLeiste.scrollLeft + startseitenLeiste.clientWidth / 2;
-        const neuerIndex = Math.min(
-            startvideos.length - 1,
-            Math.floor(sichtbareMitte / bereichsBreite)
-        );
+        const maxScroll = startseitenLeiste.scrollWidth - startseitenLeiste.clientWidth;
+        const scrollStreckeProVideo = maxScroll / startvideos.length;
+        const neuerIndex = maxScroll > 0
+            ? Math.min(
+                startvideos.length - 1,
+                Math.floor(startseitenLeiste.scrollLeft / scrollStreckeProVideo)
+            )
+            : 0;
 
         if (neuerIndex === touchVideoIndex) return;
         if (touchVideoIndex >= 0) {
