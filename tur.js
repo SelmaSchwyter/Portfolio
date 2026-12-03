@@ -210,6 +210,28 @@ startvideos.forEach((video) => {
     });
 });
 
+// Die Startbilder werden nacheinander geladen, damit nicht alle grossen Videos zugleich anlaufen.
+const startframesLaden = async () => {
+    for (const video of startvideos) {
+        if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+            await new Promise((fertig) => {
+                video.addEventListener("loadeddata", fertig, { once: true });
+                video.addEventListener("error", fertig, { once: true });
+                video.preload = "auto";
+                video.load();
+            });
+        }
+
+        video.pause();
+        if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+            video.currentTime = 0;
+        }
+        video.preload = "metadata";
+    }
+};
+
+startframesLaden();
+
 // Beim Wischen wird der Bildschirm in gleich breite Bereiche für die Startvideos geteilt.
 const startseitenLeiste = document.querySelector(".tur_box");
 
