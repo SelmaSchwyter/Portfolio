@@ -28,7 +28,6 @@ if (scrollBereich) {
 const startvideos = document.querySelectorAll(".tur video[data-haltepunkt]");
 const bilderProSekunde = 25;
 const vorgeladeneMedien = [];
-const schmaleAnsicht = !window.matchMedia("(min-width: 40rem)").matches;
 
 startvideos.forEach((video) => {
     const link = video.closest("a");
@@ -172,32 +171,15 @@ startvideos.forEach((video) => {
         wechselEinblenden();
     });
 
-    if (schmaleAnsicht && "IntersectionObserver" in window) {
-        // Auf dem Handy ersetzt Sichtbarkeit den Hover, der dort nicht zuverlässig verfügbar ist.
-        const sichtbarkeitsBeobachter = new IntersectionObserver((eintraege) => {
-            eintraege.forEach((eintrag) => {
-                if (auswahlGetroffen) return;
-
-                if (eintrag.intersectionRatio >= 0.6) {
-                    bisZurKlinkeAbspielen();
-                } else if (video.currentTime > 0 || !video.paused) {
-                    rueckwaertsAbspielen();
-                }
-            });
-        }, { threshold: [0, 0.6] });
-
-        sichtbarkeitsBeobachter.observe(video);
-    } else {
-        link.addEventListener("mouseenter", () => {
-            bisZurKlinkeAbspielen();
-            // Eine kurze Pause verhindert unnötiges Laden beim schnellen Überfahren.
-            vorladeTimer = window.setTimeout(projektinhaltVorladen, 250);
-        });
-        link.addEventListener("mouseleave", () => {
-            window.clearTimeout(vorladeTimer);
-            rueckwaertsAbspielen();
-        });
-    }
+    link.addEventListener("mouseenter", () => {
+        bisZurKlinkeAbspielen();
+        // Eine kurze Pause verhindert unnötiges Laden beim schnellen Überfahren.
+        vorladeTimer = window.setTimeout(projektinhaltVorladen, 250);
+    });
+    link.addEventListener("mouseleave", () => {
+        window.clearTimeout(vorladeTimer);
+        rueckwaertsAbspielen();
+    });
     link.addEventListener("focus", bisZurKlinkeAbspielen);
     link.addEventListener("blur", rueckwaertsAbspielen);
     link.addEventListener("click", (ereignis) => {
