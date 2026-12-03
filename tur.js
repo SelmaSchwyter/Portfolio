@@ -28,6 +28,9 @@ if (scrollBereich) {
 const startvideos = document.querySelectorAll(".tur video[data-haltepunkt]");
 const bilderProSekunde = 25;
 const vorgeladeneMedien = [];
+let touchBedienung = false;
+let touchVideoIndex = -1;
+const touchVideoAktionen = [];
 
 startvideos.forEach((video) => {
     const link = video.closest("a");
@@ -166,22 +169,33 @@ startvideos.forEach((video) => {
         });
     };
 
+    touchVideoAktionen.push({
+        starten: bisZurKlinkeAbspielen,
+        stoppen: rueckwaertsAbspielen
+    });
+
     video.addEventListener("ended", () => {
         if (!auswahlGetroffen) return;
         wechselEinblenden();
     });
 
     link.addEventListener("mouseenter", () => {
+        if (touchBedienung) return;
         bisZurKlinkeAbspielen();
         // Eine kurze Pause verhindert unnötiges Laden beim schnellen Überfahren.
         vorladeTimer = window.setTimeout(projektinhaltVorladen, 250);
     });
     link.addEventListener("mouseleave", () => {
+        if (touchBedienung) return;
         window.clearTimeout(vorladeTimer);
         rueckwaertsAbspielen();
     });
-    link.addEventListener("focus", bisZurKlinkeAbspielen);
-    link.addEventListener("blur", rueckwaertsAbspielen);
+    link.addEventListener("focus", () => {
+        if (!touchBedienung) bisZurKlinkeAbspielen();
+    });
+    link.addEventListener("blur", () => {
+        if (!touchBedienung) rueckwaertsAbspielen();
+    });
     link.addEventListener("click", (ereignis) => {
         ereignis.preventDefault();
         window.clearTimeout(vorladeTimer);
@@ -195,6 +209,40 @@ startvideos.forEach((video) => {
         bisZumEndeAbspielen();
     });
 });
+
+// Beim Wischen wird der Bildschirm in gleich breite Bereiche für die Startvideos geteilt.
+const startseitenLeiste = document.querySelector(".tur_box");
+
+if (startseitenLeiste && startvideos.length) {
+    const videoBeimWischenWaehlen = () => {
+        const bereichsBreite = startseitenLeiste.scrollWidth / startvideos.length;
+        const sichtbareMitte = startseitenLeiste.scrollLeft + startseitenLeiste.clientWidth / 2;
+        const neuerIndex = Math.min(
+            startvideos.length - 1,
+            Math.floor(sichtbareMitte / bereichsBreite)
+        );
+
+        if (neuerIndex === touchVideoIndex) return;
+        if (touchVideoIndex >= 0) {
+            touchVideoAktionen[touchVideoIndex].stoppen();
+        } else {
+            // Beim ersten Wischen kann zuvor ein Video durch Maus oder Fokus laufen.
+            touchVideoAktionen.forEach((aktionen, index) => {
+                if (index !== neuerIndex) aktionen.stoppen();
+            });
+        }
+        touchVideoIndex = neuerIndex;
+        touchVideoAktionen[touchVideoIndex].starten();
+    };
+
+    startseitenLeiste.addEventListener("touchstart", () => {
+        touchBedienung = true;
+        videoBeimWischenWaehlen();
+    }, { passive: true });
+    startseitenLeiste.addEventListener("scroll", () => {
+        if (touchBedienung) videoBeimWischenWaehlen();
+    }, { passive: true });
+}
 
 // Projektvideos starten stumm und wiederholen sich. Safari braucht dafür Inline-Wiedergabe.
 const projektvideos = document.querySelectorAll(".bilder video");

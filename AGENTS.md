@@ -65,6 +65,7 @@ Diese Regeln brichst du nie ohne ausdrückliche Rückfrage:
 - Eine gemeinsame CSS-Datei für alle Seiten: `css/style.css`. Keine CSS-Datei pro Seite.
 - Keine Inline-Styles, keine `<style>`-Blöcke im HTML, keine IDs als CSS-Selektoren.
 - Keine Arbeitsdateien (PSD, AI, INDD, TIF, Rohvideos) im Projekt. Einträge in `.gitignore` nicht entfernen.
+- CSS- und JavaScript-Dateien erhalten in jeder HTML-Verknüpfung eine Versionsnummer als Query-Parameter, zum Beispiel `style.css?v=1` oder `main.js?v=1`. Bei jeder inhaltlichen Änderung an einer CSS- oder JavaScript-Datei wird deren Nummer um eins erhöht und die Verknüpfung in allen HTML-Dateien angepasst. Nicht geänderte Dateien behalten ihre bisherige Nummer.
 
 ## Projektstruktur
 
