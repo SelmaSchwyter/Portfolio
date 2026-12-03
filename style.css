@@ -9,6 +9,15 @@ body {
     overflow-x: hidden;
 }
 
+/* Der Seiteninhalt bleibt scrollbar; nur der sichtbare Balken verschwindet. */
+html:has(.bilder) {
+    scrollbar-width: none;
+}
+
+html:has(.bilder)::-webkit-scrollbar {
+    display: none;
+}
+
 .seite--fix {
     overflow: hidden;
 }
@@ -21,6 +30,13 @@ body {
     height: 100vh;
     min-height: 100vh;
     padding: 0 var(--abstand-seite) 10vh;
+}
+
+/* Auf Galerieseiten darf der Inhalt auf schmalen Bildschirmen nach unten wachsen. */
+.container:has(.bilder) {
+    grid-template-rows: var(--hoehe-navigation) auto;
+    height: auto;
+    padding-bottom: var(--abstand-seite);
 }
 
 .nav {
@@ -98,6 +114,28 @@ body {
     height: 100%;
 }
 
+/* Beim Wechsel legt sich Schwarz über die Startseite, bevor die Projektseite öffnet. */
+.startseite::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background-color: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease-in-out;
+}
+
+.startseite--wechsel::before {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .startseite::before {
+        transition-duration: 0.01ms;
+    }
+}
+
 /* Safari zeigt nach einem Mausklick teils einen Rahmen um den ausgewählten Link. */
 .tur:focus:not(:focus-visible) {
     outline: none;
@@ -116,15 +154,32 @@ body {
 
 .bilder {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     gap: var(--abstand-seite);
-    height: 100%;
+    height: auto;
     min-width: 0;
-    overflow-x: auto;
+    overflow: visible;
     scrollbar-width: none;
     -ms-overflow-style: none;
     margin: 0 calc(var(--abstand-seite) * -1);
     padding: 0 var(--abstand-seite);
+    animation: galerieEinblenden 0.5s ease both;
+}
+
+@keyframes galerieEinblenden {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bilder {
+        animation-duration: 0.01ms;
+    }
 }
 
 /* Die Galerie bleibt scrollbar, zeigt aber keinen Positionsbalken. */
@@ -134,13 +189,33 @@ body {
 
 .bilder__bild {
     display: block;
-    width: auto;
-    height: 100%;
+    width: 100%;
+    height: auto;
     flex: 0 0 auto;
     object-fit: contain;
 }
 
 .bilder__bild--randlos {
     clip-path: inset(1px);
+}
+
+@media (min-width: 40rem) {
+    .container:has(.bilder) {
+        grid-template-rows: var(--hoehe-navigation) var(--hoehe-inhalt);
+        height: 100vh;
+        padding-bottom: 10vh;
+    }
+
+    .bilder {
+        flex-direction: row;
+        align-items: center;
+        height: 100%;
+        overflow-x: auto;
+    }
+
+    .bilder__bild {
+        width: auto;
+        height: 100%;
+    }
 }
 
