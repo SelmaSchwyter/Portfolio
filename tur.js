@@ -104,6 +104,7 @@ startvideos.forEach((video) => {
     const haltepunkt = Number(teile[0]) + Number(teile[1] || 0) / bilderProSekunde;
     let rueckwaertsLauf = 0;
     let auswahlGetroffen = false;
+    let hoverAktiv = false;
     let wechselGestartet = false;
     let vorladenGestartet = false;
     let vorladeTimer = 0;
@@ -171,11 +172,14 @@ startvideos.forEach((video) => {
     video.controls = false;
 
     video.addEventListener("loadedmetadata", () => {
-        video.pause();
-        video.currentTime = 0;
+        if (!hoverAktiv && !auswahlGetroffen) {
+            video.pause();
+            video.currentTime = 0;
+        }
     });
 
     const rueckwaertsAbspielen = () => {
+        hoverAktiv = false;
         if (auswahlGetroffen) return;
         cancelAnimationFrame(rueckwaertsLauf);
         video.pause();
@@ -207,6 +211,7 @@ startvideos.forEach((video) => {
 
     const bisZurKlinkeAbspielen = () => {
         if (auswahlGetroffen) return;
+        hoverAktiv = true;
         cancelAnimationFrame(rueckwaertsLauf);
         video.playbackRate = 1;
 
@@ -275,28 +280,6 @@ startvideos.forEach((video) => {
         bisZumEndeAbspielen();
     });
 });
-
-// Die Startbilder werden nacheinander geladen, damit nicht alle grossen Videos zugleich anlaufen.
-const startframesLaden = async () => {
-    for (const video of startvideos) {
-        if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
-            await new Promise((fertig) => {
-                video.addEventListener("loadeddata", fertig, { once: true });
-                video.addEventListener("error", fertig, { once: true });
-                video.preload = "auto";
-                video.load();
-            });
-        }
-
-        video.pause();
-        if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-            video.currentTime = 0;
-        }
-        video.preload = "metadata";
-    }
-};
-
-startframesLaden();
 
 // Beim Wischen wird die verfügbare Scrollstrecke gleichmässig auf die Startvideos verteilt.
 const startseitenLeiste = document.querySelector(".tur_box");
