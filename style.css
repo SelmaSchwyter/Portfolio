@@ -7,6 +7,7 @@
 body {
     margin: 0;
     overflow-x: hidden;
+    font-family: Helvetica, Arial, sans-serif;
 }
 
 /* Der Seiteninhalt bleibt scrollbar; nur der sichtbare Balken verschwindet. */
@@ -50,7 +51,7 @@ html:has(.bilder)::-webkit-scrollbar {
 .nav a {
     flex: 0 0 auto;
     white-space: nowrap;
-    font-family: Arial, sans-serif; 
+    font-family: inherit;
     font-size: 1.2rem;              /* rem = bezieht sich auf die Basis-Schriftgrösse */
     color: #222222;                  
     text-decoration: none;         
@@ -133,7 +134,7 @@ html:has(.bilder)::-webkit-scrollbar {
     display: grid;
     place-items: center;
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: inherit;
     font-size: clamp(4.5rem, 21.6vw, 21.6rem);
     line-height: 1;
     color: #fff;
@@ -152,14 +153,41 @@ html:has(.bilder)::-webkit-scrollbar {
 }
 
 .tur{
+    position: relative;
     height: 100%;
     flex:0 0 auto;
     margin-right: -1px;
 }
 
 .tur video {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
     display: block;
+    width: 100%;
     height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 300ms ease;
+}
+
+.tur--geladen video {
+    opacity: 1;
+}
+
+.tur__poster {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: auto;
+    height: 100%;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tur video {
+        transition-duration: 0.01ms;
+    }
 }
 
 /* Beim Wechsel legt sich Schwarz über die Startseite, bevor die Projektseite öffnet. */

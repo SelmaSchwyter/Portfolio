@@ -85,9 +85,13 @@ if (scrollBereich) {
     };
 
     window.addEventListener("load", stelleScrollWiederHer);
-    scrollBereich.querySelectorAll("video").forEach((video) => {
-        video.addEventListener("loadedmetadata", stelleScrollWiederHer);
-    });
+    // In Galerien kann ein nachgeladenes Medium die Breite verändern.
+    // Die Startkacheln haben feste Masse und dürfen beim Hover nicht zurückspringen.
+    if (scrollBereich.classList.contains("bilder")) {
+        scrollBereich.querySelectorAll("video").forEach((video) => {
+            video.addEventListener("loadedmetadata", stelleScrollWiederHer);
+        });
+    }
 }
 
 // Startvideos zeigen zuerst das erste Bild und reagieren auf Hover oder Tastaturfokus.
@@ -170,6 +174,24 @@ startvideos.forEach((video) => {
     video.loop = false;
     video.autoplay = false;
     video.controls = false;
+
+    const videoEinblenden = () => {
+        if (link.classList.contains("tur--geladen")) return;
+
+        if (typeof video.requestVideoFrameCallback === "function") {
+            // Erst einblenden, wenn der Browser einen Videoframe wirklich gezeichnet hat.
+            video.requestVideoFrameCallback(() => {
+                link.classList.add("tur--geladen");
+            });
+        } else {
+            // Ältere Browser erhalten zwei Bildschritte Zeit zum Zeichnen des Frames.
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                link.classList.add("tur--geladen");
+            }));
+        }
+    };
+
+    video.addEventListener("playing", videoEinblenden);
 
     video.addEventListener("loadedmetadata", () => {
         if (!hoverAktiv && !auswahlGetroffen) {
