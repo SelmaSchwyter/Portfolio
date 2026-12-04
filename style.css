@@ -1,4 +1,5 @@
 :root {
+    --farbe-hintergrund: #fff;
     --abstand-seite: 2.5vw;
     --hoehe-navigation: 10vh;
     --hoehe-inhalt: 80vh;
@@ -8,6 +9,7 @@ body {
     margin: 0;
     overflow-x: hidden;
     font-family: Helvetica, Arial, sans-serif;
+    background-color: var(--farbe-hintergrund);
 }
 
 /* Der Seiteninhalt bleibt scrollbar; nur der sichtbare Balken verschwindet. */
@@ -98,19 +100,23 @@ html:has(.bilder)::-webkit-scrollbar {
     display: inline;
 }
 
-.text a[href^="mailto:"] {
+.text a[href^="mailto:"],
+.text a[href^="https://fachklassegrafik.ch"] {
     color: inherit;
     text-decoration: none;
     transition: opacity 350ms ease;
 }
 
 .text a[href^="mailto:"]:hover,
-.text a[href^="mailto:"]:focus-visible {
+.text a[href^="mailto:"]:focus-visible,
+.text a[href^="https://fachklassegrafik.ch"]:hover,
+.text a[href^="https://fachklassegrafik.ch"]:focus-visible {
     opacity: 0.4;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .text a[href^="mailto:"] {
+    .text a[href^="mailto:"],
+    .text a[href^="https://fachklassegrafik.ch"] {
         transition: none;
     }
 }
