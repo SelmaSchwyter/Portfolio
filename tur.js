@@ -1,8 +1,74 @@
+// Die Sprachwahl gilt beim Wechsel zwischen Seiten, aber ein Browser-Refresh setzt sie zurück.
+const sprachSchluessel = "portfolio-sprache";
+const seitenSprache = document.documentElement.lang;
+const navigation = performance.getEntriesByType("navigation")[0];
+
+if (navigation?.type === "reload") {
+    sessionStorage.setItem(sprachSchluessel, "de");
+
+    // Englische Projektseiten führen nach einem Refresh zur passenden deutschen Seite.
+    if (seitenSprache === "en") {
+        const deutschPfad = location.pathname.replace(/-en\.html$/, ".html");
+        location.replace(deutschPfad + location.search + location.hash);
+    }
+} else if (!sessionStorage.getItem(sprachSchluessel)) {
+    // Beim direkten Einstieg gilt die Sprache der geöffneten Seite.
+    sessionStorage.setItem(sprachSchluessel, seitenSprache);
+}
+
+document.querySelectorAll('a[href$="-en.html"], a[href$="-de.html"]').forEach((link) => {
+    link.addEventListener("click", () => {
+        sessionStorage.setItem(sprachSchluessel, link.href.endsWith("-en.html") ? "en" : "de");
+    });
+});
+
+// Der Klick auf das Logo einer Projektseite führt direkt zurück zur Startseite.
+const rueckkehrSchluessel = "portfolio-rueckkehr-zur-startseite";
+if (!document.body.classList.contains("startseite")) {
+    document.querySelectorAll('a[href$="index.html"]').forEach((link) => {
+        link.addEventListener("click", () => sessionStorage.setItem(rueckkehrSchluessel, "ja"));
+    });
+}
+
+// Die Startseite hat nur eine Fassung; ihre Kacheln öffnen die gewählte Sprachversion.
+if (document.body.classList.contains("startseite") && sessionStorage.getItem(sprachSchluessel) === "en") {
+    document.querySelectorAll(".tur_box a.tur").forEach((link) => {
+        link.href = link.href.replace(/\.html$/, "-en.html");
+    });
+}
+
 // Die horizontale Position bleibt beim Wechsel zwischen Projektseiten erhalten.
 history.scrollRestoration = "manual";
 const scrollBereich = document.querySelector(".tur_box, .bilder");
 const scrollSchluessel = `portfolio-scroll:${location.pathname}`;
 const gespeichertePosition = sessionStorage.getItem(scrollSchluessel);
+
+// Der Hinweis verschwindet, sobald jemand die Startseite selbst scrollt.
+if (document.body.classList.contains("startseite")) {
+    const scrollHinweisAusblenden = () => {
+        document.body.classList.add("startseite--scroll");
+    };
+
+    const kommtVonProjektseite = sessionStorage.getItem(rueckkehrSchluessel) === "ja";
+    sessionStorage.removeItem(rueckkehrSchluessel);
+
+    if (navigation?.type === "back_forward" || kommtVonProjektseite) {
+        scrollHinweisAusblenden();
+    } else {
+        window.addEventListener("wheel", scrollHinweisAusblenden, { once: true, passive: true });
+        window.addEventListener("touchmove", scrollHinweisAusblenden, { once: true, passive: true });
+        window.addEventListener("keydown", (ereignis) => {
+            if (["ArrowLeft", "ArrowRight", "PageDown", "PageUp", " ", "Home", "End"].includes(ereignis.key)) {
+                scrollHinweisAusblenden();
+            }
+        }, { once: true });
+    }
+
+    // Einige Browser zeigen eine im Zwischenspeicher gespeicherte Startseite wieder an.
+    window.addEventListener("pageshow", (ereignis) => {
+        if (ereignis.persisted) scrollHinweisAusblenden();
+    });
+}
 
 if (scrollBereich) {
     const speichernScrollPosition = () => {
